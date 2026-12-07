@@ -211,10 +211,13 @@
         color: var(--ink-soft);
       }
       .cover .to .who {
+        max-width: min(22rem, 82vw);
         font-family: "Cormorant Garamond", Georgia, serif;
         font-size: 1.28rem;
         font-weight: 600;
+        line-height: 1.35;
         color: var(--ink);
+        overflow-wrap: break-word;
       }
       .open-btn {
         margin-top: 1.15rem;
@@ -487,7 +490,7 @@
 
           <div class="to">
             <p>Kepada Yth.</p>
-            <p class="who">Bapak/Ibu/Saudara/i</p>
+            <p class="who" id="recipientName">Bapak/Ibu/Saudara/i</p>
           </div>
 
           <button class="open-btn" id="openBtn" type="button">
@@ -665,6 +668,17 @@
 
     <script>
       (function () {
+        // Nama penerima dari parameter URL, mis. ?to=Falah atau
+        // ?to=Bapak%20Dr.%20Andi — tanpa parameter, sapaan umum tetap tampil.
+        var params = new URLSearchParams(window.location.search);
+        var recipient = (params.get("to") || params.get("To") || "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 120);
+        if (recipient) {
+          document.getElementById("recipientName").textContent = recipient;
+        }
+
         var invite = document.getElementById("invite");
         var btn = document.getElementById("openBtn");
 
