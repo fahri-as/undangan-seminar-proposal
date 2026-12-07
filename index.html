@@ -19,33 +19,33 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: #f7f4ec;
-        --paper-2: #efe9db;
-        --ink: #22301f;
-        --ink-soft: #47543f;
-        --muted: #75806c;
-        --line: #d8d0bc;
-        --green: #2e4a2c;
-        --green-deep: #1e3520;
-        --red: #9c2b23;
-        --gold: #a98a4b;
-        --btn-bg: #2e4a2c;
-        --btn-ink: #f7f4ec;
+        --paper: #ffffff;
+        --paper-2: #f8ecec;
+        --ink: #2e1418;
+        --ink-soft: #5c3a3e;
+        --muted: #856166;
+        --line: #ecd7d7;
+        --accent: #7a1626;
+        --accent-deep: #5c0f1c;
+        --red: #8f1d2c;
+        --ornament: #a63a47;
+        --btn-bg: #6d1220;
+        --btn-ink: #ffffff;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #141b13;
-          --paper-2: #1a2318;
-          --ink: #ece7d8;
-          --ink-soft: #c3c9b4;
-          --muted: #939e86;
-          --line: #33402f;
-          --green: #a9c39a;
-          --green-deep: #cfe0c0;
-          --red: #e08a7d;
-          --gold: #c8ab6d;
-          --btn-bg: #dce8cf;
-          --btn-ink: #1e3520;
+          --paper: #1d0a0e;
+          --paper-2: #150709;
+          --ink: #f8eded;
+          --ink-soft: #e4c9cb;
+          --muted: #b28e92;
+          --line: #4a2329;
+          --accent: #e8a7ad;
+          --accent-deep: #f4ced2;
+          --red: #f0a49c;
+          --ornament: #c97b84;
+          --btn-bg: #f8eded;
+          --btn-ink: #4a0e16;
         }
       }
 
@@ -83,9 +83,9 @@
         inset: 0;
         background: linear-gradient(
           to top,
-          rgba(16, 26, 15, 0.82) 0%,
-          rgba(16, 26, 15, 0.35) 34%,
-          rgba(16, 26, 15, 0) 58%
+          rgba(43, 8, 14, 0.85) 0%,
+          rgba(43, 8, 14, 0.38) 34%,
+          rgba(43, 8, 14, 0) 58%
         );
       }
       .side-text {
@@ -94,7 +94,7 @@
         right: 2rem;
         bottom: clamp(2rem, 5vh, 3.5rem);
         z-index: 1;
-        color: #f4f0e2;
+        color: #ffffff;
       }
       .side-text .kicker {
         margin: 0 0 0.6rem;
@@ -102,7 +102,7 @@
         font-weight: 600;
         letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: #e5d9b8;
+        color: #f3c9cd;
       }
       .side-text h2 {
         margin: 0;
@@ -119,7 +119,7 @@
         font-style: italic;
         font-size: 1.22rem;
         line-height: 1.45;
-        color: #e9e4d2;
+        color: #f9e6e7;
       }
 
       /* ---------- Kolom undangan ---------- */
@@ -136,7 +136,7 @@
         .side { display: block; }
         .invite {
           width: 480px;
-          box-shadow: -18px 0 44px rgba(20, 30, 18, 0.22);
+          box-shadow: -18px 0 44px rgba(92, 15, 28, 0.22);
         }
       }
 
@@ -170,7 +170,7 @@
       .arch {
         margin: 1.5rem 0 0;
         padding: 7px;
-        border: 1px solid var(--gold);
+        border: 1px solid var(--ornament);
         border-radius: 999px 999px 14px 14px;
       }
       .arch img {
@@ -186,7 +186,7 @@
         font-weight: 600;
         font-size: 3.1rem;
         line-height: 1.05;
-        color: var(--green-deep);
+        color: var(--accent-deep);
       }
       .cover .nim {
         margin: 0.45rem 0 0;
@@ -260,7 +260,7 @@
         font-family: "Cormorant Garamond", Georgia, serif;
         font-style: italic;
         font-size: 1.3rem;
-        color: var(--green);
+        color: var(--accent);
         text-align: center;
       }
       .lead {
@@ -278,7 +278,7 @@
         gap: 0.9rem;
         margin: 2.4rem auto 0;
         max-width: 15rem;
-        color: var(--gold);
+        color: var(--ornament);
       }
       .ornamen::before,
       .ornamen::after {
@@ -305,7 +305,7 @@
         font-weight: 600;
         font-size: 1.72rem;
         line-height: 1.38;
-        color: var(--green-deep);
+        color: var(--accent-deep);
       }
       .judul em { font-style: italic; }
 
@@ -354,7 +354,7 @@
         font-family: "Cormorant Garamond", Georgia, serif;
         font-weight: 600;
         font-size: 1.62rem;
-        color: var(--green-deep);
+        color: var(--accent-deep);
       }
       .body-text {
         margin: 0.85rem 0 0;
@@ -440,6 +440,43 @@
         font-size: 0.74rem;
         letter-spacing: 0.08em;
         color: var(--muted);
+      }
+
+      /* ---------- Watermark ---------- */
+      .watermark {
+        position: fixed;
+        right: max(1rem, env(safe-area-inset-right));
+        bottom: calc(0.9rem + env(safe-area-inset-bottom));
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0;
+        color: var(--muted);
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-style: italic;
+        font-size: 1rem;
+        line-height: 1.15;
+        opacity: 0.82;
+        pointer-events: none;
+        user-select: none;
+      }
+      .watermark .mark {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        font-family: "Public Sans", system-ui, sans-serif;
+        font-style: normal;
+        font-size: 0.82rem;
+        line-height: 1;
+      }
+      .watermark strong {
+        font-weight: 600;
+        color: var(--accent);
       }
 
       @media (max-height: 700px) {
@@ -584,7 +621,7 @@
                 <!-- lapisan -->
                 <g stroke="currentColor" stroke-opacity="0.35">
                   <rect x="30" y="46" width="150" height="14" fill="#b9cdd6" fill-opacity="0.55" />
-                  <rect x="30" y="62" width="150" height="30" fill="#9c2b23" fill-opacity="0.78" />
+                  <rect x="30" y="62" width="150" height="30" fill="#7a1626" fill-opacity="0.78" />
                   <rect x="30" y="94" width="150" height="30" fill="#d9b45c" fill-opacity="0.5" />
                   <rect x="30" y="126" width="150" height="14" fill="#8a8f84" fill-opacity="0.65" />
                   <rect x="30" y="142" width="150" height="14" fill="#b9cdd6" fill-opacity="0.55" />
@@ -665,6 +702,11 @@
         </div>
       </main>
     </div>
+
+    <p class="watermark">
+      <span class="mark" aria-hidden="true">&copy;</span>
+      <span>by her beloved<br />in any universe, <strong>Fahri</strong></span>
+    </p>
 
     <script>
       (function () {
