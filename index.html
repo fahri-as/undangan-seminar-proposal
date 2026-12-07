@@ -12,6 +12,10 @@
     <title>Undangan Seminar Proposal — Falahusna</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Panaskan koneksi ke YouTube sejak awal agar pemutar musik latar
+         siap sebelum tamu mengklik "Buka Undangan". -->
+    <link rel="preconnect" href="https://www.youtube.com" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
@@ -797,23 +801,28 @@
 
         // Musik latar "Laskar Pelangi" — Nidji, dari video resmi YouTube
         // (fO1iJqBdXrc, "NIDJI - Laskar Pelangi (Official Music Video)").
-        // API YouTube dimuat lebih dulu; pemutarnya baru dibuat saat tamu
-        // mengklik "Buka Undangan" agar musik boleh mulai bersuara.
+        // Pemutarnya disiapkan sejak halaman dibuka: lagu dimuat dan
+        // di-buffer dalam keadaan mute (autoplay mute diizinkan browser),
+        // lalu di-pause di awal lagu. Jadi saat tamu mengklik
+        // "Buka Undangan", musik tinggal di-unmute dan langsung bunyi
+        // tanpa menunggu pemutar dibuat dan lagu di-buffer dulu.
         var musicBtn = document.getElementById("musicBtn");
         var ytReady = false;
         var player = null;
         var playerReady = false;
-        var pendingStart = false;
+        var inviteOpened = false;
+        var prewarmed = false;
         var musicMuted = false;
         var musicUnavailable = false;
 
         function applyMuteState() {
           if (!playerReady || !player) return;
-          if (musicMuted) {
+          // Sebelum undangan dibuka, pemutar selalu mute (lagi disiapkan).
+          if (!inviteOpened || musicMuted) {
             player.mute();
           } else {
-            player.unMute();
             player.setVolume(65);
+            player.unMute();
           }
         }
 
@@ -823,8 +832,10 @@
             videoId: "fO1iJqBdXrc",
             playerVars: {
               autoplay: 1,
+              mute: 1,
               controls: 0,
               disablekb: 1,
+              enablejsapi: 1,
               fs: 0,
               iv_load_policy: 3,
               loop: 1,
@@ -838,7 +849,25 @@
                 playerReady = true;
                 player.setVolume(65);
                 applyMuteState();
+                // Mulai memutar: bersuara kalau undangan sudah dibuka,
+                // atau diam-diam (mute) untuk buffering kalau belum.
                 player.playVideo();
+              },
+              onStateChange: function (e) {
+                // Begitu lagu mulai jalan saat masih di cover, pause di
+                // awal lagu — buffer-nya sudah terisi, tinggal play
+                // saat "Buka Undangan" diklik.
+                if (
+                  !inviteOpened &&
+                  !prewarmed &&
+                  e.data === YT.PlayerState.PLAYING
+                ) {
+                  prewarmed = true;
+                  player.pauseVideo();
+                  if (player.getCurrentTime() > 3) {
+                    player.seekTo(0, true);
+                  }
+                }
               },
               onError: function () {
                 musicUnavailable = true;
@@ -849,26 +878,29 @@
         }
 
         function startMusic() {
+          inviteOpened = true;
           if (musicUnavailable) return;
           musicBtn.classList.add("show");
           if (player) {
             if (playerReady) {
+              // Pemutar sudah siap dan ter-buffer: unmute + play
+              // seketika, masih di dalam klik tamu.
               applyMuteState();
               player.playVideo();
             }
+            // Kalau pemutar belum ready, onReady akan langsung
+            // memutarnya bersuara karena inviteOpened sudah true.
           } else if (ytReady) {
             createPlayer();
-          } else {
-            pendingStart = true;
           }
+          // Kalau API YouTube belum termuat, onYouTubeIframeAPIReady
+          // akan membuat pemutarnya dan onReady langsung memutar.
         }
 
         window.onYouTubeIframeAPIReady = function () {
           ytReady = true;
-          if (pendingStart) {
-            pendingStart = false;
-            createPlayer();
-          }
+          // Siapkan pemutarnya sekarang juga, jangan menunggu klik.
+          createPlayer();
         };
         var ytScript = document.createElement("script");
         ytScript.src = "https://www.youtube.com/iframe_api";
