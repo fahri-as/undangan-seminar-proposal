@@ -479,13 +479,62 @@
         color: var(--accent);
       }
 
+      /* ---------- Musik latar ---------- */
+      .music-player {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        z-index: 0;
+        width: 1px;
+        height: 1px;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .music-btn {
+        position: fixed;
+        left: max(1rem, env(safe-area-inset-left));
+        bottom: calc(0.9rem + env(safe-area-inset-bottom));
+        z-index: 30;
+        display: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--btn-bg);
+        color: var(--btn-ink);
+        box-shadow: 0 6px 18px rgba(92, 15, 28, 0.28);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      .music-btn.show {
+        display: grid;
+        animation: music-btn-in 0.45s ease;
+      }
+      @keyframes music-btn-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+      }
+      .music-btn:hover { opacity: 0.9; }
+      .music-btn:active { transform: scale(0.96); }
+      .music-btn:focus-visible {
+        outline: 2px solid var(--ornament);
+        outline-offset: 3px;
+      }
+      .music-btn svg { width: 20px; height: 20px; }
+      .music-btn .icon-off { display: none; }
+      .music-btn[aria-pressed="true"] .icon-on { display: none; }
+      .music-btn[aria-pressed="true"] .icon-off { display: block; }
+
       @media (max-height: 700px) {
         .arch img { width: min(150px, 44vw); }
         .cover h1 { font-size: 2.5rem; }
         .cover .to { margin-top: 1.2rem; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .cover, .reveal, .open-btn { transition: none; }
+        .cover, .reveal, .open-btn, .music-btn { transition: none; }
+        .music-btn.show { animation: none; }
         .reveal { opacity: 1; transform: none; }
       }
     </style>
@@ -708,6 +757,28 @@
       <span>by her beloved<br />in any universe, <strong>Fahri</strong></span>
     </p>
 
+    <!-- Musik latar: "Laskar Pelangi" — Nidji (video resmi YouTube) -->
+    <div id="musicPlayer" class="music-player" aria-hidden="true"></div>
+    <button
+      class="music-btn"
+      id="musicBtn"
+      type="button"
+      aria-label="Matikan musik"
+      aria-pressed="false"
+      title="Matikan musik"
+    >
+      <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.4 5.6a9 9 0 0 1 0 12.8" />
+      </svg>
+      <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+        <path d="m16 9 6 6" />
+        <path d="m22 9-6 6" />
+      </svg>
+    </button>
+
     <script>
       (function () {
         // Nama penerima dari parameter URL, mis. ?to=Falah atau
@@ -724,11 +795,107 @@
         var invite = document.getElementById("invite");
         var btn = document.getElementById("openBtn");
 
+        // Musik latar "Laskar Pelangi" — Nidji, dari video resmi YouTube
+        // (fO1iJqBdXrc, "NIDJI - Laskar Pelangi (Official Music Video)").
+        // API YouTube dimuat lebih dulu; pemutarnya baru dibuat saat tamu
+        // mengklik "Buka Undangan" agar musik boleh mulai bersuara.
+        var musicBtn = document.getElementById("musicBtn");
+        var ytReady = false;
+        var player = null;
+        var playerReady = false;
+        var pendingStart = false;
+        var musicMuted = false;
+        var musicUnavailable = false;
+
+        function applyMuteState() {
+          if (!playerReady || !player) return;
+          if (musicMuted) {
+            player.mute();
+          } else {
+            player.unMute();
+            player.setVolume(65);
+          }
+        }
+
+        function createPlayer() {
+          if (player || musicUnavailable) return;
+          player = new YT.Player("musicPlayer", {
+            videoId: "fO1iJqBdXrc",
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              iv_load_policy: 3,
+              loop: 1,
+              playlist: "fO1iJqBdXrc",
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                player.setVolume(65);
+                applyMuteState();
+                player.playVideo();
+              },
+              onError: function () {
+                musicUnavailable = true;
+                musicBtn.classList.remove("show");
+              }
+            }
+          });
+        }
+
+        function startMusic() {
+          if (musicUnavailable) return;
+          musicBtn.classList.add("show");
+          if (player) {
+            if (playerReady) {
+              applyMuteState();
+              player.playVideo();
+            }
+          } else if (ytReady) {
+            createPlayer();
+          } else {
+            pendingStart = true;
+          }
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+          ytReady = true;
+          if (pendingStart) {
+            pendingStart = false;
+            createPlayer();
+          }
+        };
+        var ytScript = document.createElement("script");
+        ytScript.src = "https://www.youtube.com/iframe_api";
+        ytScript.onerror = function () {
+          musicUnavailable = true;
+          musicBtn.classList.remove("show");
+        };
+        document.head.appendChild(ytScript);
+
+        musicBtn.addEventListener("click", function () {
+          musicMuted = !musicMuted;
+          musicBtn.setAttribute("aria-pressed", String(musicMuted));
+          var label = musicMuted ? "Nyalakan musik" : "Matikan musik";
+          musicBtn.setAttribute("aria-label", label);
+          musicBtn.setAttribute("title", label);
+          applyMuteState();
+          if (!musicMuted && playerReady && player) {
+            player.playVideo();
+          }
+        });
+
         btn.addEventListener("click", function () {
           invite.classList.add("open");
           invite.scrollTop = 0;
           document.getElementById("cover").setAttribute("aria-hidden", "true");
           btn.blur();
+          startMusic();
         });
 
         var items = document.querySelectorAll(".reveal");
