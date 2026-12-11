@@ -998,7 +998,7 @@
       <span>by her beloved<br />in any universe, <strong>Fahri</strong></span>
     </p>
 
-    <!-- Musik latar: "Laskar Pelangi" — Nidji (video resmi YouTube) -->
+    <!-- Musik latar: "Ditto" — NewJeans (instrumental, YouTube) -->
     <div id="musicPlayer" class="music-player" aria-hidden="true"></div>
     <button
       class="music-btn"
@@ -1036,8 +1036,8 @@
         var invite = document.getElementById("invite");
         var btn = document.getElementById("openBtn");
 
-        // Musik latar "Laskar Pelangi" — Nidji, dari video resmi YouTube
-        // (fO1iJqBdXrc, "NIDJI - Laskar Pelangi (Official Music Video)").
+        // Musik latar "Ditto" — NewJeans, versi instrumental dari YouTube
+        // (qZGbzi1Lcys, "NewJeans - Ditto (100% Official Instrumental)").
         // Pemutarnya disiapkan sejak halaman dibuka: lagu dimuat dan
         // di-buffer dalam keadaan mute (autoplay mute diizinkan browser),
         // lalu di-pause di awal lagu. Jadi saat tamu mengklik
@@ -1066,7 +1066,7 @@
         function createPlayer() {
           if (player || musicUnavailable) return;
           player = new YT.Player("musicPlayer", {
-            videoId: "fO1iJqBdXrc",
+            videoId: "qZGbzi1Lcys",
             playerVars: {
               autoplay: 1,
               mute: 1,
@@ -1076,7 +1076,7 @@
               fs: 0,
               iv_load_policy: 3,
               loop: 1,
-              playlist: "fO1iJqBdXrc",
+              playlist: "qZGbzi1Lcys",
               modestbranding: 1,
               playsinline: 1,
               rel: 0
